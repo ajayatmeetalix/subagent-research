@@ -6,69 +6,29 @@ This is a prototype. There is no full backend. Mock all SAUL API calls using sam
 
 ## What's Been Built
 
-### Validate Asset Classification (✅ Shipped)
+### Verify Case Details (✅ Shipped)
 
-**Slug:** `validate_asset_classification` | **Task ID:** `t2`
+**Slug:** `verify_case_details` | **Task ID:** `k1`
 
-SAUL runs automatically when the job becomes visible. The specialist opens the modal to find results already populated and validates SAUL's output.
+SAUL runs automatically when the job becomes visible. The specialist opens the modal to find results already populated and verifies SAUL's output section by section.
 
 **Flow:**
 1. Job appears in To Do with a "Processing" badge — SAUL starts running automatically after a 1s delay
-2. While processing: clicking the card opens the modal to a processing state showing "SAUL is classifying assets..."
+2. While processing: clicking the card opens the modal showing "SAUL is preparing case details for verification..."
 3. When SAUL finishes: card transitions to normal To Do state, modal opens directly to REVIEW
-4. REVIEW renders: blocked paths banner (if any) + asset classification table with unvalidated asset indicators
-5. Specialist can override any bucket (requires a reason per override)
-6. "↻ Refresh assets" button at bottom of table — 1.5s SAUL call, appends Wells Fargo Checking Account with "New — needs review" badge; if `t2` is already Completed, also surfaces `t4` with Processing badge
-7. Clicks "Approve classification" → 2s success state → modal closes
-8. **Job sequencing:** `t2` → Completed; `t1` (Validate Legal Path) appears with "Processing" badge
+4. REVIEW renders five KB-mapped sections, each with a status control (Confirmed / Corrected / Unknown where allowed):
+   - **T5 Form Sequence** — forms used (DE-111, DE-160, DE-161), steps, deviations
+   - **T6 County Logistics** — court name, address, phone, hours, e-filing, payment, fees
+   - **T8 Pathway + Duration** — pathway used, opened/closed dates, actual duration in days
+   - **T9 Deadline Observations** — observed deadlines with met/missed status and day delta
+   - **T1/T2/T3/T4/T7 Observations** — specialist-confirmed notes on threshold, eligibility, transfer mechanisms, counting, fees
+5. Specialist marks each section Confirmed, Corrected (requires a reason), or Unknown (T6 and observations only)
+6. "Approve and stage" button is disabled until T5, T8, T9 are resolved and all corrected sections have reasons
+7. Clicks "Approve and stage" → writes in-memory staging payload → 2s success state → modal closes → job moves to Completed
 
-**Failure state:** 10% random failure rate for demo. Card shows "Error" badge. Modal shows specific error message + "Retry" button.
+**Failure state:** 10% random failure rate for demo. Card shows "Error" badge. Modal shows error message + "Retry" button.
 
-**Unvalidated assets:** Assets without confirmed titling show a gray "Unvalidated — provisional" badge. Apply to: Money Owed to Decedent, Rental income from 22 University.
-
----
-
-### Validate Legal Administration Path (✅ Shipped)
-
-**Slug:** `validate_legal_administration_path` | **Task ID:** `t1`
-
-**Flow:**
-1. Job appears in To Do with "Processing" badge after `t2` is approved — SAUL starts automatically
-2. While processing: modal shows "SAUL is evaluating the legal path..."
-3. When SAUL finishes: modal opens directly to REVIEW
-4. REVIEW renders: threshold evaluation card + recommended legal path + single override control
-5. "Approve legal path" enabled unless override selected without a reason
-6. Clicks "Approve legal path" → 2s success state → `t1` → Completed; `t3` appears with "Processing" badge
-
----
-
-### Validate Probate Plan (✅ Shipped)
-
-**Slug:** `validate_probate_plan` | **Task ID:** `t3`
-
-**Flow:**
-1. Job appears in To Do with "Processing" badge after `t1` is approved — SAUL starts automatically
-2. While processing: modal shows "SAUL is building the settlement plan..."
-3. When SAUL finishes: modal opens directly to REVIEW
-4. REVIEW renders: missed deadline flag + estate summary + action plan by track + sequencing notes
-5. Specialist can mark individual actions as N/A (requires a reason per action)
-6. Clicks "Approve plan" → 2s success state → `t3` → Completed
-
-### Re-validate Asset Classification (✅ Shipped)
-
-**Slug:** `revalidate_asset_classification` | **Task ID:** `t4`
-
-Surfaces conditionally when "↻ Refresh assets" is clicked inside the t2 modal while t2 is already in Completed status. SAUL auto-runs immediately.
-
-**Flow:**
-1. "↻ Refresh assets" clicked on completed t2 → `t4` appears in To Do with "Processing" badge, SAUL starts automatically
-2. While processing: modal shows "SAUL is re-classifying the new asset..."
-3. When SAUL finishes: modal opens directly to REVIEW
-4. REVIEW renders: single-row asset table showing the Wells Fargo Checking Account with "New — needs review" badge
-5. Specialist can override the bucket (requires a reason)
-6. Clicks "Approve classification" → 2s success state → `t4` → Completed
-
-**Failure state:** 10% random failure rate. Card shows "Error" badge. Modal shows error message + "Retry" button.
+**No job sequencing:** `k1` is the only legal job. Approval marks it Completed with no downstream jobs.
 
 ---
 
@@ -81,7 +41,7 @@ Surfaces conditionally when "↻ Refresh assets" is clicked inside the t2 modal 
 | **UI Library** | shadcn/ui — only `Button` (`components/ui/button.tsx`) and `Input` (`components/ui/input.tsx`) |
 | **Icons** | Lucide React |
 | **State** | React `useState` only — no Redux, no Context |
-| **Dev server** | `npx next dev` via `.claude/launch.json` |
+| **Dev server** | `npx next dev` |
 
 **Color palette:**
 - Dark: `#1a1a2e`, `#3d3d3d`, `#2d2d4e`
@@ -109,11 +69,11 @@ Surfaces conditionally when "↻ Refresh assets" is clicked inside the t2 modal 
 | `app/page.tsx` | Entire app — all components, state, modals, data |
 | `components/ui/button.tsx` | shadcn Button with CVA variants |
 | `components/ui/input.tsx` | shadcn Input |
-| `feature_1_asset_classification.md` | t2 mock JSON, bucket/confidence/unvalidated display rules, refresh button behavior |
-| `feature_2_legal_path.md` | t1 legal path mock JSON, UI spec, threshold evaluation |
-| `feature_3_generate_probate_plan.md` | t3 probate plan mock JSON, track display, N/A override behavior |
-| `feature_4_revalidate_asset_classification.md` | t4 re-validation modal, single-asset REVIEW, SAUL_REVALIDATE_ASSET mock |
-| `.claude/launch.json` | Dev server config |
+| `verify-case-details-agent-pack/01_product_and_scope.md` | Product objective, constraints, non-goals |
+| `verify-case-details-agent-pack/02_feature_spec_verify_case_details.md` | Full modal flow spec, states, validation rules |
+| `verify-case-details-agent-pack/03_mock_data_contracts.md` | `SAUL_VERIFY_CASE_DETAILS_RESPONSE` shape + staging payload contract |
+| `verify-case-details-agent-pack/04_prompt_for_claude_or_cursor.md` | Prompt used to implement the feature |
+| `verify-case-details-agent-pack/05_repo_pruning_instructions.md` | Instructions used to remove old legal flows |
 
 ---
 
@@ -123,7 +83,7 @@ Tasks are defined in the `JOBS_BOARD_TASKS` array (top of `app/page.tsx`):
 
 ```typescript
 {
-  id: string           // "t1", "t2", "t3", "t4"
+  id: string           // "k1", "c1", "c2", "c3"
   slug: string         // used to conditionally render custom modal UIs
   title: string
   assignee: string
@@ -142,11 +102,8 @@ Tasks are defined in the `JOBS_BOARD_TASKS` array (top of `app/page.tsx`):
 ```
 
 **Current tasks:**
-- `t2` — `validate_asset_classification` — visible on load, auto-runs SAUL
-- `t1` — `validate_legal_administration_path` — hidden on load; appears + auto-runs when `t2` approved
-- `t3` — `validate_probate_plan` — hidden on load; appears + auto-runs when `t1` approved
-- `t4` — `revalidate_asset_classification` — hidden on load; appears + auto-runs when "↻ Refresh assets" clicked while `t2` is Completed
-- `c1–c3` — completed tasks
+- `k1` — `verify_case_details` — visible on load, auto-runs SAUL
+- `c1–c3` — completed tasks (generic, no custom modal UI)
 
 ---
 
@@ -156,20 +113,27 @@ SAUL runs automatically when a job becomes visible. The card shows a "Processing
 
 ```typescript
 // Task processing state — separate from task visibility/status
-const [taskProcessing, setTaskProcessing] = useState<Record<string, boolean>>({ t2: true })
+const [taskProcessing, setTaskProcessing] = useState<Record<string, boolean>>({ k1: true })
 const [taskError, setTaskError] = useState<Record<string, string | null>>({})
 
-// When a task becomes visible, start SAUL automatically
+// Auto-start on mount
+useEffect(() => {
+  if (saulStartedRef.current.has("k1")) return
+  saulStartedRef.current.add("k1")
+  const timer = setTimeout(() => startSaulForTask("k1"), 1000)
+  return () => clearTimeout(timer)
+}, [])
+
 const startSaulForTask = (taskId: string) => {
   setTaskProcessing(prev => ({ ...prev, [taskId]: true }))
+  setTaskError(prev => ({ ...prev, [taskId]: null }))
   setTimeout(() => {
-    // 10% failure rate for demo
     if (Math.random() < 0.1) {
-      setTaskError(prev => ({ ...prev, [taskId]: "Classification failed — 2 assets are missing titling status." }))
+      setTaskError(prev => ({ ...prev, [taskId]: SAUL_ERROR_MESSAGES[taskId] ?? "An unexpected error occurred." }))
       setTaskProcessing(prev => ({ ...prev, [taskId]: false }))
     } else {
+      if (taskId === "k1") setVerifyCaseData(SAUL_VERIFY_CASE_DETAILS_RESPONSE)
       setTaskProcessing(prev => ({ ...prev, [taskId]: false }))
-      // set modal data for this task
     }
   }, 2500)
 }
@@ -187,80 +151,117 @@ const startSaulForTask = (taskId: string) => {
 
 ---
 
-## Job Sequencing Pattern
+## State Variables (legal job)
 
 ```typescript
-const [taskVisibility, setTaskVisibility] = useState<Record<string, boolean>>({ t1: false, t3: false, t4: false })
+const [taskProcessing, setTaskProcessing] = useState<Record<string, boolean>>({ k1: true })
+const [taskError, setTaskError] = useState<Record<string, string | null>>({})
+const [taskVisibility, setTaskVisibility] = useState<Record<string, boolean>>({})
 const [taskStatuses, setTaskStatuses] = useState<Record<string, string>>({})
+const [verifyCaseData, setVerifyCaseData] = useState<typeof SAUL_VERIFY_CASE_DETAILS_RESPONSE | null>(null)
+const [verifyCaseApproved, setVerifyCaseApproved] = useState(false)
+const [fieldStatuses, setFieldStatuses] = useState<Record<string, "confirmed" | "corrected" | "unknown">>({})
+const [correctionReasons, setCorrectionReasons] = useState<Record<string, string>>({})
+const [stagedPayloads, setStagedPayloads] = useState<any[]>([])
 ```
 
-On `t2` approval:
-```typescript
-setTaskStatuses(prev => ({ ...prev, t2: "completed" }))
-setTaskVisibility(prev => ({ ...prev, t1: true }))
-startSaulForTask("t1")  // auto-run immediately
-```
-
-On `t1` approval:
-```typescript
-setTaskStatuses(prev => ({ ...prev, t1: "completed" }))
-setTaskVisibility(prev => ({ ...prev, t3: true }))
-startSaulForTask("t3")  // auto-run immediately
-```
-
-On `t3` approval:
-```typescript
-setTaskStatuses(prev => ({ ...prev, t3: "completed" }))
-```
-
-On "↻ Refresh assets" clicked while `taskStatuses.t2 === "completed"`:
-```typescript
-setTaskVisibility(prev => ({ ...prev, t4: true }))
-startSaulForTask("t4")  // auto-run immediately
-```
+**Section keys used in `fieldStatuses` and `correctionReasons`:**
+- `"t5"` — T5 Form Sequence (required; Unknown not allowed)
+- `"t6"` — T6 County Logistics (optional; Unknown allowed)
+- `"t8"` — T8 Pathway + Duration (required; Unknown not allowed)
+- `"t9"` — T9 Deadline Observations (required; Unknown not allowed)
+- `"obs"` — T1/T2/T3/T4/T7 Observations (optional; Unknown allowed)
 
 ---
 
-## Asset Buckets (enum)
+## Approval Handler + Staging Payload
 
-| Enum | Label | Badge colors |
-|---|---|---|
-| `PROBATE` | Probate | gray-100 / gray-600 |
-| `TRUST` | Trust | purple-50 / purple-700 |
-| `SMALL_ESTATE_AFFIDAVIT` | Small estate affidavit | blue-50 / blue-600 |
-| `POD_TOD` | POD / TOD | green-50 / green-700 |
-| `COMMUNITY_PROPERTY` | Community property | teal-50 / teal-700 |
-| `JOINT_TENANCY` | Joint tenancy | teal-50 / teal-700 |
-| `SPOUSAL_TRANSFER` | Spousal transfer | teal-50 / teal-700 |
-| `UNVALIDATED` | Unvalidated — provisional | gray-50 / gray-400 |
+```typescript
+const handleApproveVerifyCaseDetails = () => {
+  const payload = {
+    estate_id: "estate_001",
+    job_slug: "verify_case_details",
+    data_status: "UNVERIFIED",   // never promoted — prototype only
+    captured_by: "specialist_123",
+    captured_at: new Date().toISOString(),
+    jurisdiction: { state: "CA", county: "Alameda" },
+    kb_rows: [
+      { table: "T5", row_data: verifyCaseData?.sections.t5_form_sequence ?? {} },
+      { table: "T6", row_data: verifyCaseData?.sections.t6_county_logistics ?? {} },
+      { table: "T8", row_data: verifyCaseData?.sections.t8_pathway ?? {} },
+      { table: "T9", row_data: verifyCaseData?.sections.t9_deadlines ?? {} },
+      { table: "T1", row_data: { observation: verifyCaseData?.sections.t1_t4_t7_observations.t1_threshold_observed } },
+      { table: "T2", row_data: { observation: verifyCaseData?.sections.t1_t4_t7_observations.t2_eligibility_observed } },
+      { table: "T3", row_data: { observation: verifyCaseData?.sections.t1_t4_t7_observations.t3_transfer_mechanisms_used } },
+      { table: "T4", row_data: { observation: verifyCaseData?.sections.t1_t4_t7_observations.t4_counting_observations } },
+      { table: "T7", row_data: { observation: verifyCaseData?.sections.t1_t4_t7_observations.t7_fee_observations } },
+    ],
+  }
+  setStagedPayloads(prev => [...prev, payload])  // in-memory only
+  setVerifyCaseApproved(true)
+  setTimeout(() => {
+    setTaskModalOpen(false)
+    setVerifyCaseApproved(false)
+    setTaskStatuses(prev => ({ ...prev, k1: "completed" }))
+  }, 2000)
+}
+```
 
-Defined as `BUCKET_CONFIG` in `app/page.tsx`.
+**Approval button disabled when:**
+- T5, T8, or T9 section has no status set (`fieldStatuses` key missing)
+- Any section with status `"corrected"` has an empty `correctionReasons` entry
 
 ---
 
-## Legal Path Enums
+## SAUL Mock Constant
 
-| Enum | Label | Badge colors |
-|---|---|---|
-| `PROBATE_INDEPENDENT_ADMINISTRATION` | Probate — Independent Administration | gray-100 / gray-700 |
-| `PROBATE_SUPERVISED` | Probate — Supervised | gray-100 / gray-700 |
-| `TRUST_ADMINISTRATION` | Trust administration | purple-50 / purple-700 |
-| `SMALL_ESTATE_AFFIDAVIT` | Small estate affidavit | blue-50 / blue-600 |
-| `NON_PROBATE` | Non-probate transfer | green-50 / green-700 |
-| `ANCILLARY_PROBATE` | Ancillary probate | orange-50 / orange-700 |
+Defined immediately after `JOBS_BOARD_TASKS` in `app/page.tsx`:
 
-Defined as `LEGAL_PATH_CONFIG` in `app/page.tsx`.
-
----
-
-## SAUL Mock Constants
-
-All hardcoded after `JOBS_BOARD_TASKS` in `app/page.tsx`:
-
-- `SAUL_CLASSIFICATION_RESPONSE` — asset buckets, confidence scores, unvalidated flags, blocked paths
-- `SAUL_LEGAL_PATH_RESPONSE` — threshold evaluation, primary path, parallel tracks
-- `SAUL_PROBATE_PLAN_RESPONSE` — estate summary, tracks, actions, sequencing notes, flags
-- `SAUL_REVALIDATE_ASSET` — single asset mock for t4 (Wells Fargo Checking Account, PROBATE, confidence 0.85)
+```typescript
+const SAUL_VERIFY_CASE_DETAILS_RESPONSE = {
+  estate_id: "estate_001",
+  jurisdiction: { state: "CA", county: "Alameda" },
+  sections: {
+    t5_form_sequence: {
+      forms: [
+        { form: "DE-111", step: 1, status: "prepared" },
+        { form: "DE-160", step: 2, status: "filed" },
+        { form: "DE-161", step: 3, status: "served" },
+      ],
+      deviations: ["Notice served 2 days after plan due to clerk backlog"],
+    },
+    t6_county_logistics: {
+      court_name: "Alameda County Superior Court - Probate",
+      address: "1225 Fallon St, Oakland, CA",
+      phone: "(510) 891-6000",
+      hours: "Mon-Fri 8:30a-3:00p",
+      efiling_available: true,
+      efiling_method: "Tyler",
+      payment_methods: ["Card", "Check"],
+      approx_fees_paid_usd: 465,
+    },
+    t8_pathway: {
+      pathway_used: "PROBATE_INDEPENDENT_ADMINISTRATION",
+      opened_at: "2025-02-10",
+      closed_at: "2026-03-28",
+      actual_duration_days: 411,
+    },
+    t9_deadlines: {
+      observed: [
+        { deadline: "Lodge will", status: "missed", days_delta: 12 },
+        { deadline: "Notice to heirs", status: "met", days_delta: 0 },
+      ],
+    },
+    t1_t4_t7_observations: {
+      t1_threshold_observed: "SEA threshold exceeded",
+      t2_eligibility_observed: "No surviving spouse",
+      t3_transfer_mechanisms_used: ["POD_TOD", "TRUST", "PROBATE"],
+      t4_counting_observations: "Joint tenancy home excluded from probate count",
+      t7_fee_observations: "No filing fee waiver",
+    },
+  },
+}
+```
 
 ---
 
@@ -270,6 +271,22 @@ All hardcoded after `JOBS_BOARD_TASKS` in `app/page.tsx`:
 - SAUL auto-runs on task visibility — no manual trigger buttons
 - 10% random failure rate on all SAUL calls for demo purposes
 - 1s delay before SAUL starts, 2.5s processing delay
-- "↻ Refresh assets" in t2 REVIEW: 1.5s delay, appends Wells Fargo asset; if t2 is Completed, also surfaces t4
-- t4 SAUL response is the hardcoded `SAUL_REVALIDATE_ASSET` constant (no network call needed — `t4Ready` flag set on success)
-- All state in `EstateManagementPage` via `useState` + `useEffect` (mount-time auto-start for t2)
+- Approval writes staging payload to `stagedPayloads` state (in-memory only — `data_status: "UNVERIFIED"`)
+- All state in `EstateManagementPage` via `useState` + `useEffect` (mount-time auto-start for `k1`)
+- Field statuses are per-section (not per individual field within a section)
+- The `openTaskModal` function resets `verifyCaseApproved`, `fieldStatuses`, and `correctionReasons` on each open
+
+---
+
+## Adding a New Legal Job
+
+To add another SAUL job alongside or after `k1`:
+
+1. Add a task entry to `JOBS_BOARD_TASKS` with a unique `id` and `slug`.
+2. Add its mock response constant after `SAUL_VERIFY_CASE_DETAILS_RESPONSE`.
+3. Add state variables for its data and approval flag.
+4. Add the error message to `SAUL_ERROR_MESSAGES`.
+5. Add a branch in `startSaulForTask` to set its data on success.
+6. If it should appear after `k1` is approved, update `handleApproveVerifyCaseDetails` to call `setTaskVisibility` and `startSaulForTask` for the new task ID.
+7. Add a `task.slug === "your_new_slug"` branch in the modal body and footer.
+8. Update `openTaskModal` to reset any new state on open.
