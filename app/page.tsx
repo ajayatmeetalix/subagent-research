@@ -3669,7 +3669,7 @@ export default function EstateManagementPage() {
                                     disabled={isDisabled}
                                     className="bg-[#1a1a2e] hover:bg-[#2d2d4e] text-white h-9 px-5 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                                   >
-                                    Approve and stage &rarr;
+                                    Close estate &rarr;
                                   </Button>
                                 </div>
                               )
