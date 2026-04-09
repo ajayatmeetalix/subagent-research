@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { format } from "date-fns"
-import { Home, Briefcase, FileText, Trash2, Users, Building2, Copy, ChevronRight, ArrowLeft, Download, Plus, Menu, RefreshCw, User, CreditCard, DollarSign, Lock, Clipboard, UserCircle, BarChart3, FileCheck, UserPlus, CircleDollarSign, MousePointer, FolderOpen, Search, Edit, Folder, Grid, Upload, FolderPlus, MoreVertical, Trash, Edit2, X, File, CheckCircle, Image, FileImage, FolderInput, Eye, CalendarDays, Clock, CheckCircle2, AlertCircle, Loader2, AlertTriangle, Ban, ChevronDown, ClipboardList, ArrowRight } from "lucide-react"
+import { Home, Briefcase, FileText, Trash2, Users, Building2, Copy, ChevronRight, ArrowLeft, Download, Plus, Menu, RefreshCw, User, CreditCard, DollarSign, Lock, Clipboard, UserCircle, BarChart3, FileCheck, UserPlus, CircleDollarSign, MousePointer, FolderOpen, Search, Edit, Folder, Grid, Upload, FolderPlus, MoreVertical, Trash, Edit2, X, File, CheckCircle, Image, FileImage, FolderInput, Eye, CalendarDays, Clock, CheckCircle2, AlertCircle, Loader2, AlertTriangle, Ban, ChevronDown, ClipboardList, ArrowRight, Landmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -142,11 +142,11 @@ const JOBS_BOARD_TASKS = [
     steps: { done: 0, total: 5 },
     description: "SAUL has prepared case details from this estate's close records for your verification. Review each KB-mapped section, confirm or correct values, and approve to stage the data for legal review.",
     stepItems: [
-      { id: 1, text: "Review T5 form sequence (forms used, order, deviations)." },
-      { id: 2, text: "Review T6 county logistics." },
-      { id: 3, text: "Review T8 pathway used and actual duration." },
-      { id: 4, text: "Review T9 deadline observations." },
-      { id: 5, text: "Review T1/T2/T3/T4/T7 observations and confirm or correct." },
+      { id: 1, text: "Review form sequence (forms used, order, deviations)." },
+      { id: 2, text: "Review county logistics." },
+      { id: 3, text: "Review legal pathway used and actual duration." },
+      { id: 4, text: "Review deadline observations." },
+      { id: 5, text: "Review observations and confirm or correct." },
     ],
   },
   { id: "c1", slug: "review_new_settlement_starting_point", title: "New Settlement Created - Please review", assignee: "Admin Test", assigneeEmail: "", reviewer: "", createdAt: "Apr 6, 2026 2:40 PM", updatedAt: "Apr 6, 2026 2:40 PM", status: "completed", priority: "", jobVersion: 1, jobId: "", steps: { done: 3, total: 3 }, description: "", stepItems: [] },
@@ -197,6 +197,19 @@ const SAUL_VERIFY_CASE_DETAILS_RESPONSE = {
     },
   },
 }
+
+const SAUL_ASSETS_SETTLED_RESPONSE = [
+  { asset: "Income Property Apartment", bucket: "PROBATE",                institution: "Alameda County Court",  status: "transferred", value_usd: 850000  },
+  { asset: "Trading Account",           bucket: "PROBATE",                institution: "Charles Schwab",        status: "transferred", value_usd: 124500  },
+  { asset: "Primary Savings Account",   bucket: "PROBATE",                institution: "Chase",                 status: "pending",     value_usd: 32000   },
+  { asset: "Rental Income (22 University)", bucket: "PROBATE",            institution: "Chase",                 status: "pending",     value_usd: 8400    },
+  { asset: "Money Owed to Decedent",    bucket: "PROBATE",                institution: "—",                     status: "disputed",    value_usd: 15000   },
+  { asset: "Family Home",               bucket: "TRUST",                  institution: "Fidelity Trust",        status: "transferred", value_usd: 1200000 },
+  { asset: "Art Collection",            bucket: "PROBATE",                institution: "Alameda County Court",  status: "abandoned",   value_usd: 48000   },
+  { asset: "Vehicle (Kia Soul)",        bucket: "SMALL_ESTATE_AFFIDAVIT", institution: "CA DMV",                status: "transferred", value_usd: 12500   },
+  { asset: "Life Insurance",            bucket: "POD_TOD",                institution: "MetLife",               status: "transferred", value_usd: 250000  },
+  { asset: "Retirement Account (401k)", bucket: "POD_TOD",                institution: "Fidelity",              status: "transferred", value_usd: 380000  },
+]
 
 export default function EstateManagementPage() {
   const [activeNav, setActiveNav] = useState("home")
@@ -3219,11 +3232,190 @@ export default function EstateManagementPage() {
 
                                   return (
                                     <div className="space-y-5">
-                                      {/* T5 — Form Sequence */}
+                                      {/* Legal Path Determined */}
+                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                          <ArrowRight className="w-4 h-4 text-[#7c6fc4]" />
+                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">Legal Path Determined</span>
+                                          <StatusBadge sectionKey="t8" />
+                                          <span className="ml-auto text-[10px] text-red-500 font-semibold">Required</span>
+                                        </div>
+                                        <div className="px-4 py-3 space-y-2 text-sm">
+                                          <div className="flex gap-3">
+                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Pathway used</span>
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200">{sections.t8_pathway.pathway_used.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</span>
+                                          </div>
+                                          <div className="flex gap-3">
+                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Opened</span>
+                                            <span className="text-[#3d3d3d]">{sections.t8_pathway.opened_at}</span>
+                                          </div>
+                                          <div className="flex gap-3">
+                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Closed</span>
+                                            <span className="text-[#3d3d3d]">{sections.t8_pathway.closed_at}</span>
+                                          </div>
+                                          <div className="flex gap-3">
+                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Duration</span>
+                                            <span className="text-[#3d3d3d] font-medium">{sections.t8_pathway.actual_duration_days} days</span>
+                                          </div>
+                                          <div className="flex gap-3">
+                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Probate estate</span>
+                                            <span className="text-[#3d3d3d] font-medium font-mono">${SAUL_ASSETS_SETTLED_RESPONSE.filter(a => a.bucket === "PROBATE").reduce((s, a) => s + a.value_usd, 0).toLocaleString()}</span>
+                                          </div>
+                                        </div>
+                                        <div className="px-4 pb-3">
+                                          <SectionStatusControl sectionKey="t8" allowUnknown={false} />
+                                        </div>
+                                      </div>
+
+                                      {/* County Logistics */}
+                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                          <Building2 className="w-4 h-4 text-[#7c6fc4]" />
+                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">County Logistics</span>
+                                          <StatusBadge sectionKey="t6" />
+                                        </div>
+                                        <div className="px-4 py-3 space-y-2 text-sm">
+                                          {[
+                                            { label: "Court", value: sections.t6_county_logistics.court_name },
+                                            { label: "Address", value: sections.t6_county_logistics.address },
+                                            { label: "Phone", value: sections.t6_county_logistics.phone },
+                                            { label: "Hours", value: sections.t6_county_logistics.hours },
+                                            { label: "E-filing", value: sections.t6_county_logistics.efiling_available ? `Yes — ${sections.t6_county_logistics.efiling_method}` : "No" },
+                                            { label: "Payment", value: sections.t6_county_logistics.payment_methods.join(", ") },
+                                            { label: "Fees paid", value: `$${sections.t6_county_logistics.approx_fees_paid_usd.toLocaleString()}` },
+                                          ].map(({ label, value }) => (
+                                            <div key={label} className="flex gap-3">
+                                              <span className="w-20 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">{label}</span>
+                                              <span className="text-[#3d3d3d]">{value}</span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                        <div className="px-4 pb-3">
+                                          <SectionStatusControl sectionKey="t6" allowUnknown={true} />
+                                        </div>
+                                      </div>
+
+                                      {/* Observations */}
+                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                          <Eye className="w-4 h-4 text-[#7c6fc4]" />
+                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">Observations</span>
+                                          <StatusBadge sectionKey="obs" />
+                                        </div>
+                                        <div className="px-4 py-3 space-y-2.5 text-sm">
+                                          {[
+                                            { label: "Threshold", value: sections.t1_t4_t7_observations.t1_threshold_observed },
+                                            { label: "Eligibility", value: sections.t1_t4_t7_observations.t2_eligibility_observed },
+                                            { label: "Transfer mechanisms", value: Array.isArray(sections.t1_t4_t7_observations.t3_transfer_mechanisms_used) ? sections.t1_t4_t7_observations.t3_transfer_mechanisms_used.join(", ") : sections.t1_t4_t7_observations.t3_transfer_mechanisms_used },
+                                            { label: "Counting", value: sections.t1_t4_t7_observations.t4_counting_observations },
+                                            { label: "Fees", value: sections.t1_t4_t7_observations.t7_fee_observations },
+                                          ].map(({ label, value }) => (
+                                            <div key={label} className="flex gap-3">
+                                              <span className="w-36 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">{label}</span>
+                                              <span className="text-[#3d3d3d] leading-relaxed">{value}</span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                        <div className="px-4 pb-3">
+                                          <SectionStatusControl sectionKey="obs" allowUnknown={true} />
+                                        </div>
+                                      </div>
+
+                                      {/* Deadline Observations */}
+                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                          <Clock className="w-4 h-4 text-[#7c6fc4]" />
+                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">Deadline Observations</span>
+                                          <StatusBadge sectionKey="t9" />
+                                          <span className="ml-auto text-[10px] text-red-500 font-semibold">Required</span>
+                                        </div>
+                                        <div className="px-4 py-3">
+                                          <div className="border border-[#e5e5e5] rounded overflow-hidden">
+                                            <div className="grid grid-cols-[1fr_80px_80px] gap-2 px-3 py-2 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                              <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Deadline</span>
+                                              <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Status</span>
+                                              <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Delta</span>
+                                            </div>
+                                            {sections.t9_deadlines.observed.map((d, i) => (
+                                              <div key={i} className="grid grid-cols-[1fr_80px_80px] gap-2 px-3 py-2.5 border-b border-[#f0f0f0] last:border-0 items-center">
+                                                <span className="text-sm text-[#3d3d3d]">{d.deadline}</span>
+                                                <span className={`text-xs px-2 py-0.5 rounded font-medium ${d.status === "missed" ? "bg-red-50 text-red-600 border border-red-200" : "bg-green-50 text-green-700 border border-green-200"}`}>
+                                                  {d.status === "missed" ? "Missed" : "Met"}
+                                                </span>
+                                                <span className={`text-xs font-mono ${d.days_delta > 0 ? "text-red-600" : "text-green-600"}`}>
+                                                  {d.days_delta > 0 ? `+${d.days_delta}d` : d.days_delta === 0 ? "On time" : `${d.days_delta}d`}
+                                                </span>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                        <div className="px-4 pb-3">
+                                          <SectionStatusControl sectionKey="t9" allowUnknown={false} />
+                                        </div>
+                                      </div>
+
+                                      {/* Assets within Estate */}
+                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                          <Landmark className="w-4 h-4 text-[#7c6fc4]" />
+                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">Assets within Estate</span>
+                                        </div>
+                                        {(() => {
+                                          const totalEstate = SAUL_ASSETS_SETTLED_RESPONSE.reduce((s, a) => s + a.value_usd, 0)
+                                          const totalProbate = SAUL_ASSETS_SETTLED_RESPONSE.filter(a => a.bucket === "PROBATE").reduce((s, a) => s + a.value_usd, 0)
+                                          const fmt = (n: number) => `$${n.toLocaleString()}`
+                                          const statusStyle: Record<string, string> = {
+                                            transferred: "bg-green-50 text-green-700 border-green-200",
+                                            pending:     "bg-amber-50 text-amber-700 border-amber-200",
+                                            disputed:    "bg-red-50 text-red-600 border-red-200",
+                                            abandoned:   "bg-gray-100 text-gray-500 border-gray-200",
+                                          }
+                                          const statusLabel: Record<string, string> = {
+                                            transferred: "Transferred",
+                                            pending:     "Pending",
+                                            disputed:    "Disputed",
+                                            abandoned:   "Abandoned",
+                                          }
+                                          return (
+                                            <div className="px-4 py-3 space-y-3">
+                                              <div className="border border-[#e5e5e5] rounded overflow-hidden">
+                                                <div className="grid grid-cols-[1fr_120px_90px_110px] gap-2 px-3 py-2 bg-[#fafafa] border-b border-[#e5e5e5]">
+                                                  <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Asset</span>
+                                                  <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Institution</span>
+                                                  <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase text-right">Value</span>
+                                                  <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Status</span>
+                                                </div>
+                                                {SAUL_ASSETS_SETTLED_RESPONSE.map((a, i) => (
+                                                  <div key={i} className="grid grid-cols-[1fr_120px_90px_110px] gap-2 px-3 py-2.5 border-b border-[#f0f0f0] last:border-0 items-center">
+                                                    <span className="text-sm text-[#3d3d3d]">{a.asset}</span>
+                                                    <span className="text-xs text-[#6b675f]">{a.institution}</span>
+                                                    <span className="text-xs text-[#3d3d3d] font-mono text-right">{fmt(a.value_usd)}</span>
+                                                    <span className={`text-[11px] px-2 py-0.5 rounded font-medium border inline-flex w-fit ${statusStyle[a.status] ?? "bg-gray-100 text-gray-500 border-gray-200"}`}>
+                                                      {statusLabel[a.status] ?? a.status}
+                                                    </span>
+                                                  </div>
+                                                ))}
+                                                <div className="grid grid-cols-[1fr_120px_90px_110px] gap-2 px-3 py-2.5 bg-[#f8f7f5] border-t border-[#e5e5e5] items-center">
+                                                  <span className="text-xs font-semibold text-[#3d3d3d]">Total estate value</span>
+                                                  <span />
+                                                  <span className="text-xs font-semibold text-[#3d3d3d] font-mono text-right">{fmt(totalEstate)}</span>
+                                                  <span />
+                                                </div>
+                                              </div>
+                                              <div className="flex items-center gap-2 px-3 py-2 bg-[#f8f7f5] border border-[#e5e5e5] rounded">
+                                                <span className="text-xs text-[#6b675f]">Countable probate estate</span>
+                                                <span className="ml-auto text-xs font-semibold text-[#3d3d3d] font-mono">{fmt(totalProbate)}</span>
+                                              </div>
+                                            </div>
+                                          )
+                                        })()}
+                                      </div>
+
+                                      {/* Form Sequence */}
                                       <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
                                         <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
                                           <FileText className="w-4 h-4 text-[#7c6fc4]" />
-                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">T5 — Form Sequence</span>
+                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">Form Sequence</span>
                                           <StatusBadge sectionKey="t5" />
                                           <span className="ml-auto text-[10px] text-red-500 font-semibold">Required</span>
                                         </div>
@@ -3256,124 +3448,6 @@ export default function EstateManagementPage() {
                                         </div>
                                         <div className="px-4 pb-3">
                                           <SectionStatusControl sectionKey="t5" allowUnknown={false} />
-                                        </div>
-                                      </div>
-
-                                      {/* T6 — County Logistics */}
-                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
-                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
-                                          <Building2 className="w-4 h-4 text-[#7c6fc4]" />
-                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">T6 — County Logistics</span>
-                                          <StatusBadge sectionKey="t6" />
-                                        </div>
-                                        <div className="px-4 py-3 space-y-2 text-sm">
-                                          {[
-                                            { label: "Court", value: sections.t6_county_logistics.court_name },
-                                            { label: "Address", value: sections.t6_county_logistics.address },
-                                            { label: "Phone", value: sections.t6_county_logistics.phone },
-                                            { label: "Hours", value: sections.t6_county_logistics.hours },
-                                            { label: "E-filing", value: sections.t6_county_logistics.efiling_available ? `Yes — ${sections.t6_county_logistics.efiling_method}` : "No" },
-                                            { label: "Payment", value: sections.t6_county_logistics.payment_methods.join(", ") },
-                                            { label: "Fees paid", value: `$${sections.t6_county_logistics.approx_fees_paid_usd.toLocaleString()}` },
-                                          ].map(({ label, value }) => (
-                                            <div key={label} className="flex gap-3">
-                                              <span className="w-20 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">{label}</span>
-                                              <span className="text-[#3d3d3d]">{value}</span>
-                                            </div>
-                                          ))}
-                                        </div>
-                                        <div className="px-4 pb-3">
-                                          <SectionStatusControl sectionKey="t6" allowUnknown={true} />
-                                        </div>
-                                      </div>
-
-                                      {/* T8 — Pathway + Duration */}
-                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
-                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
-                                          <ArrowRight className="w-4 h-4 text-[#7c6fc4]" />
-                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">T8 — Pathway + Duration</span>
-                                          <StatusBadge sectionKey="t8" />
-                                          <span className="ml-auto text-[10px] text-red-500 font-semibold">Required</span>
-                                        </div>
-                                        <div className="px-4 py-3 space-y-2 text-sm">
-                                          <div className="flex gap-3">
-                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Pathway used</span>
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200">{sections.t8_pathway.pathway_used.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</span>
-                                          </div>
-                                          <div className="flex gap-3">
-                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Opened</span>
-                                            <span className="text-[#3d3d3d]">{sections.t8_pathway.opened_at}</span>
-                                          </div>
-                                          <div className="flex gap-3">
-                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Closed</span>
-                                            <span className="text-[#3d3d3d]">{sections.t8_pathway.closed_at}</span>
-                                          </div>
-                                          <div className="flex gap-3">
-                                            <span className="w-28 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">Duration</span>
-                                            <span className="text-[#3d3d3d] font-medium">{sections.t8_pathway.actual_duration_days} days</span>
-                                          </div>
-                                        </div>
-                                        <div className="px-4 pb-3">
-                                          <SectionStatusControl sectionKey="t8" allowUnknown={false} />
-                                        </div>
-                                      </div>
-
-                                      {/* T9 — Deadlines */}
-                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
-                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
-                                          <Clock className="w-4 h-4 text-[#7c6fc4]" />
-                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">T9 — Deadline Observations</span>
-                                          <StatusBadge sectionKey="t9" />
-                                          <span className="ml-auto text-[10px] text-red-500 font-semibold">Required</span>
-                                        </div>
-                                        <div className="px-4 py-3">
-                                          <div className="border border-[#e5e5e5] rounded overflow-hidden">
-                                            <div className="grid grid-cols-[1fr_80px_80px] gap-2 px-3 py-2 bg-[#fafafa] border-b border-[#e5e5e5]">
-                                              <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Deadline</span>
-                                              <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Status</span>
-                                              <span className="text-[10px] font-semibold text-[#9b9b9b] uppercase">Delta</span>
-                                            </div>
-                                            {sections.t9_deadlines.observed.map((d, i) => (
-                                              <div key={i} className="grid grid-cols-[1fr_80px_80px] gap-2 px-3 py-2.5 border-b border-[#f0f0f0] last:border-0 items-center">
-                                                <span className="text-sm text-[#3d3d3d]">{d.deadline}</span>
-                                                <span className={`text-xs px-2 py-0.5 rounded font-medium ${d.status === "missed" ? "bg-red-50 text-red-600 border border-red-200" : "bg-green-50 text-green-700 border border-green-200"}`}>
-                                                  {d.status === "missed" ? "Missed" : "Met"}
-                                                </span>
-                                                <span className={`text-xs font-mono ${d.days_delta > 0 ? "text-red-600" : "text-green-600"}`}>
-                                                  {d.days_delta > 0 ? `+${d.days_delta}d` : d.days_delta === 0 ? "On time" : `${d.days_delta}d`}
-                                                </span>
-                                              </div>
-                                            ))}
-                                          </div>
-                                        </div>
-                                        <div className="px-4 pb-3">
-                                          <SectionStatusControl sectionKey="t9" allowUnknown={false} />
-                                        </div>
-                                      </div>
-
-                                      {/* Observations (T1/T2/T3/T4/T7) */}
-                                      <div className="border border-[#e5e5e5] rounded-lg overflow-hidden">
-                                        <div className="flex items-center gap-2 px-4 py-3 bg-[#fafafa] border-b border-[#e5e5e5]">
-                                          <Eye className="w-4 h-4 text-[#7c6fc4]" />
-                                          <span className="text-xs font-semibold text-[#3d3d3d] uppercase tracking-wider">T1 / T2 / T3 / T4 / T7 — Observations</span>
-                                          <StatusBadge sectionKey="obs" />
-                                        </div>
-                                        <div className="px-4 py-3 space-y-2.5 text-sm">
-                                          {[
-                                            { label: "T1 — Threshold", value: sections.t1_t4_t7_observations.t1_threshold_observed },
-                                            { label: "T2 — Eligibility", value: sections.t1_t4_t7_observations.t2_eligibility_observed },
-                                            { label: "T3 — Transfer mechanisms", value: Array.isArray(sections.t1_t4_t7_observations.t3_transfer_mechanisms_used) ? sections.t1_t4_t7_observations.t3_transfer_mechanisms_used.join(", ") : sections.t1_t4_t7_observations.t3_transfer_mechanisms_used },
-                                            { label: "T4 — Counting", value: sections.t1_t4_t7_observations.t4_counting_observations },
-                                            { label: "T7 — Fees", value: sections.t1_t4_t7_observations.t7_fee_observations },
-                                          ].map(({ label, value }) => (
-                                            <div key={label} className="flex gap-3">
-                                              <span className="w-36 shrink-0 text-[#9b9b9b] text-xs font-semibold pt-0.5">{label}</span>
-                                              <span className="text-[#3d3d3d] leading-relaxed">{value}</span>
-                                            </div>
-                                          ))}
-                                        </div>
-                                        <div className="px-4 pb-3">
-                                          <SectionStatusControl sectionKey="obs" allowUnknown={true} />
                                         </div>
                                       </div>
                                     </div>
@@ -3586,7 +3660,7 @@ export default function EstateManagementPage() {
                                     {hasUnresolvedRequired && (
                                       <>
                                         <span className="text-[#d0d0d0]">&middot;</span>
-                                        <span className="text-amber-600">T5, T8, T9 required</span>
+                                        <span className="text-amber-600">Required sections incomplete</span>
                                       </>
                                     )}
                                   </div>
